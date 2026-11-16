@@ -9,6 +9,7 @@ Small agent skills and standalone developer tools. Tools work without an agent.
 | `no-comments` | Writing code without comments, and stripping the comments already there except the directives tools read. |
 | `generated-specs` | Generating every spec from one source of truth, with a CI check that fails on drift, instead of writing specs by hand. |
 | `review` | Reviewing a PR you didn't write: intent, proven safety, tests, reader load, root causes, leftovers, added comments and hand-written specs, with only proven findings. Uses `blast-radius`, `unslop`, `no-comments` and `generated-specs`. |
+| `design-pass` | Repeated passes over a branch or modules for overbuilt code, duplication, unclear interfaces and blurred ownership, fixing as it goes and stopping when a round finds nothing new. Keeps a ledger so settled findings stay settled. |
 | `machine-maintenance` | Inspecting disk pressure and reclaiming build caches or inactive worktrees without losing active work. |
 | `pdf-documents` | Writing documents as print-ready HTML, rendering them to PDF and checking every page. |
 
