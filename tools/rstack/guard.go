@@ -243,7 +243,13 @@ func (g *guard) run(args []string) (code int, err error) {
 	cmd.Stdin = os.Stdin
 	cmd.Stdout = os.Stdout
 	cmd.Stderr = os.Stderr
-	cmd.ExtraFiles = []*os.File{lock}
+	marker, err := os.Open(filepath.Join(g.root, "build.lock"))
+	if err != nil {
+		os.RemoveAll(run)
+		return 75, err
+	}
+	defer marker.Close()
+	cmd.ExtraFiles = []*os.File{marker}
 	cmd.SysProcAttr = &syscall.SysProcAttr{Setsid: true}
 	signals := make(chan os.Signal, 1)
 	signal.Notify(signals, syscall.SIGTERM, syscall.SIGINT, syscall.SIGHUP)
