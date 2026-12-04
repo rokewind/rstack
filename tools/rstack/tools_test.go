@@ -148,6 +148,24 @@ func TestGuardNested(t *testing.T) {
 		t.Fatal(code)
 	}
 }
+func TestEscapedChildDoesNotKeepLock(t *testing.T) {
+	g := testGuard(t)
+	pidFile := filepath.Join(t.TempDir(), "pid")
+	code, e := g.run([]string{"/bin/sh", "-c", `perl -MPOSIX -e 'setsid(); open(F, ">", $ARGV[0]); print F $$; close F; sleep 30' "$1" </dev/null >/dev/null 2>&1 & while [ ! -s "$1" ]; do sleep 0.05; done`, "sh", pidFile})
+	must(t, e)
+	if code != 0 {
+		t.Fatal(code)
+	}
+	pid, e := os.ReadFile(pidFile)
+	must(t, e)
+	defer exec.Command("/bin/kill", "-9", strings.TrimSpace(string(pid))).Run()
+	lock, e := acquire(filepath.Join(g.root, "build.lock"), false)
+	must(t, e)
+	if lock == nil {
+		t.Fatal("escaped child still holds the build lock")
+	}
+	lock.Close()
+}
 func TestMaintenanceSkipsLock(t *testing.T) {
 	g := testGuard(t)
 	lock, e := acquire(filepath.Join(g.root, "build.lock"), true)
